@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RPG Token Prompt Generátor</title>
+    <style>
+        :root {
+            --bg-color: #1e1e2e;
+            --container-bg: #282a36;
+            --text-color: #f8f8f2;
+            --accent-color: #bd93f9;
+            --accent-hover: #ff79c6;
+            --input-bg: #44475a;
+            --border-color: #6272a4;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: var(--container-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            margin-top: 0;
+            color: var(--accent-color);
+            text-align: center;
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #8be9fd;
+        }
+
+        input[type="number"],
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-hover);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 150px;
+            line-height: 1.5;
+        }
+
+        .btn {
+            background-color: var(--accent-color);
+            color: #282a36;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            width: 100%;
+            transition: background-color 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background-color: #50fa7b;
+        }
+
+        .btn-secondary:hover {
+            background-color: #00ff40;
+        }
+
+        .output-container {
+            margin-top: 30px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🎲 Token Prompt Generátor</h1>
+    
+    <div class="form-group">
+        <label for="quantity">Darabszám (pl. 4, 6, 8):</label>
+        <input type="number" id="quantity" min="1" max="20" value="6">
+    </div>
+
+    <div class="form-group">
+        <label for="genre">Zsáner (pl. Sci-fi, Cyberpunk, Dark Fantasy):</label>
+        <input type="text" id="genre" placeholder="Írd be a zsánert...">
+    </div>
+
+    <div class="form-group">
+        <label for="traits">Karakter jellemzők (pl. kiber-zsoldosok, mutáns túlélők):</label>
+        <input type="text" id="traits" placeholder="Kik vagy mik ők?">
+    </div>
+
+    <button class="btn" onclick="generatePrompt()">💡 Prompt Generálása</button>
+
+    <div class="output-container">
+        <label for="output">Generált Prompt:</label>
+        <textarea id="output" readonly placeholder="Itt jelenik meg a kész prompt..."></textarea>
+        <button class="btn btn-secondary" id="copyBtn" onclick="copyToClipboard()">📋 Másolás vágólapra</button>
+    </div>
+</div>
+
+<script>
+    function generatePrompt() {
+        const q = document.getElementById('quantity').value || "6";
+        const g = document.getElementById('genre').value || "Fantasy";
+        const t = document.getElementById('traits').value || "adventurers";
+
+        // Angolra fordítjuk a beépülő részeket a prompt minősége miatt, de a változókat úgy hagyjuk, ahogy a felhasználó beírta (a Midjourney/DALL-E sokszor érti a magyart vagy a kevert nyelvet is, bár angolul érdemes kitölteni az űrlapot).
+        const promptTemplate = `A detailed, high-resolution digital art set containing ${q} unique, circular character tokens arranged in a grid on a clean, neutral background surface (e.g., old parchment or dark felt). Each token is a round portrait enclosed within an intricately detailed, ornate circular frame. The designs, materials, and colors of these frames are specifically tailored to a ${g} setting. Inside each frame is a distinct character portrait fitting the ${g} genre. Specifically, the characters should be: ${t}. For a set of ${q}, include a diverse range of visual variations ensuring unique features, clothing, and expressions for each entity within this specific group. The character art is a detailed waist-up or chest-up portrait with unique background elements visible within the token frame suggesting their specific environment. The overall art style is premium illustrative digital art, like in a professional RPG or card game, with rich colors and dramatic lighting. All tokens must be perfectly circular and self-contained.`;
+
+        document.getElementById('output').value = promptTemplate;
+        
+        // Gomb visszaállítása, ha esetleg előtte "Másolva!" volt
+        const copyBtn = document.getElementById('copyBtn');
+        copyBtn.innerText = "📋 Másolás vágólapra";
+        copyBtn.style.backgroundColor = "#50fa7b";
+    }
+
+    function copyToClipboard() {
+        const outputField = document.getElementById('output');
+        
+        if (!outputField.value) {
+            alert("Előbb generálj egy promptot!");
+            return;
+        }
+
+        // Másolás a vágólapra
+        outputField.select();
+        outputField.setSelectionRange(0, 99999); // Mobilos böngészőkhöz
+        navigator.clipboard.writeText(outputField.value).then(() => {
+            // Vizuális visszajelzés a gombon
+            const copyBtn = document.getElementById('copyBtn');
+            copyBtn.innerText = "✅ Sikeresen lemásolva!";
+            copyBtn.style.backgroundColor = "#8be9fd";
+            
+            // Pár másodperc múlva visszaáll az eredeti szöveg
+            setTimeout(() => {
+                copyBtn.innerText = "📋 Másolás vágólapra";
+                copyBtn.style.backgroundColor = "#50fa7b";
+            }, 2500);
+        }).catch(err => {
+            console.error('Sikertelen másolás: ', err);
+            alert("Hiba történt a másolás során.");
+        });
+    }
+</script>
+
+</body>
+</html>
